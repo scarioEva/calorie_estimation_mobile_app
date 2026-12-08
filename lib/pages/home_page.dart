@@ -1,110 +1,141 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late CollectionReference _estimates;
+  String _selectedOrder = 'Created At';
+  late User _currentUser;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentUser = FirebaseAuth.instance.currentUser!;
+    _estimates = FirebaseFirestore.instance
+        .collection('users')
+        .doc(_currentUser.uid)
+        .collection('estimates');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Food Estimates'),
+        title: const Text(
+          'Estimation History',
+          style: TextStyle(color: Color(0xFFF3F3F3)),
+        ),
+        backgroundColor: const Color(0xFF188FA7),
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('users')
-            .doc(FirebaseAuth.instance.currentUser?.uid)
-            .collection('estimates')
-            .orderBy('timestamp', descending: true)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.data!.docs.isEmpty) {
-            return Center(child: Text('List is empty'));
-          }
-
-          return ListView.builder(
-            itemCount: snapshot.data!.docs.length,
-            itemBuilder: (context, index) {
-              var document = snapshot.data!.docs[index];
-              var foodName = document['name'] ?? 'Unknown';
-              var foodImageUrl = document['image_url'];
-              var timestamp = document['timestamp'] as Timestamp;
-              var formattedDate =
-                  DateFormat.yMMMd().add_jm().format(timestamp.toDate());
-
-              return GestureDetector(
-                onTap: () {
-                  _showFoodDetailsDialog(
-                      context, foodName, document['details'], foodImageUrl);
-                },
-                child: Card(
-                  margin: EdgeInsets.all(10.0),
-                  child: Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Rounded Food Image
-                        if (foodImageUrl != null)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10.0),
-                            child: Image.network(
-                              foodImageUrl,
-                              height: 100.0,
-                              width: 100.0,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                        else
-                          Container(
-                            height: 100.0,
-                            width: 100.0,
-                            color: Colors.grey[300],
-                            child: Icon(
-                              Icons.fastfood,
-                              color: Colors.grey[700],
-                              size: 50.0,
-                            ),
-                          ),
-                        SizedBox(width: 16.0),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                foodName,
-                                style: TextStyle(
-                                  fontSize: 20.0,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              SizedBox(height: 8.0),
-                              Text(
-                                'Created on: $formattedDate',
-                                style: TextStyle(color: Colors.grey[600]),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+      backgroundColor: const Color.fromARGB(87, 226, 219, 190),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Sort by:',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Color(0xFF000000),
                   ),
                 ),
-              );
-            },
-          );
-        },
+                DropdownButton<String>(
+                  value: _selectedOrder,
+                  items: <String>['Created At', 'Name']
+                      .map<DropdownMenuItem<String>>((String value) {
+                    return DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(value),
+                    );
+                  }).toList(),
+                  onChanged: (String? newValue) {
+                    setState(() {
+                      _selectedOrder = newValue!;
+                    });
+                  },
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: StreamBuilder(
+              stream: _getOrderedStream(),
+              builder: (context, AsyncSnapshot<QuerySnapshot> snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (snapshot.data!.docs.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'List is empty',
+                      style: TextStyle(color: Color(0xFF000000)),
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  itemCount: snapshot.data!.docs.length,
+                  itemBuilder: (context, index) {
+                    var doc = snapshot.data!.docs[index];
+                    var data = doc.data() as Map<String, dynamic>;
+
+                    return Card(
+                      color: const Color(0xFFF3F3F3),
+                      child: ListTile(
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(8.0),
+                          child: Image.network(
+                            data['image_url'],
+                            height: 50,
+                            width: 50,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        title: Text(
+                          data['name'],
+                          style: const TextStyle(color: Color(0xFF000000)),
+                        ),
+                        subtitle: Text(
+                          'Created on: ${DateFormat('dd/MM/yyyy').format(data['timestamp'].toDate())}',
+                          style: const TextStyle(color: Color(0xFF000000)),
+                        ),
+                        onTap: () {
+                          _showFoodDetailsDialog(context, data, doc.id);
+                        },
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  void _showFoodDetailsDialog(BuildContext context, String foodName,
-      Map<String, dynamic> foodDetails, String foodImageUrl) {
-    showDialog<void>(
+  Stream<QuerySnapshot> _getOrderedStream() {
+    if (_selectedOrder == 'Name') {
+      return _estimates.orderBy('name', descending: false).snapshots();
+    } else {
+      return _estimates.orderBy('timestamp', descending: true).snapshots();
+    }
+  }
+
+  Future<void> _showFoodDetailsDialog(
+      BuildContext context, Map<String, dynamic> data, String docId) {
+    return showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -112,9 +143,9 @@ class HomePage extends StatelessWidget {
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(foodName),
+              const SizedBox.shrink(), // Placeholder to center the title
               IconButton(
-                icon: Icon(Icons.close),
+                icon: const Icon(Icons.close),
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
@@ -122,15 +153,101 @@ class HomePage extends StatelessWidget {
             ],
           ),
           content: SingleChildScrollView(
-            child: ListBody(
-              children: foodDetails.entries.map((entry) {
-                return Text(
-                    '${entry.key.replaceAll('_', ' ')}: ${entry.value}');
-              }).toList(),
+            child: Column(
+              children: [
+                Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8.0),
+                    child: Image.network(
+                      data['image_url'],
+                      height: 150,
+                      width: 150,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  data['name'],
+                  style: const TextStyle(
+                    fontSize: 24,
+                    color: Color(0xFF188FA7),
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                Table(
+                  columnWidths: const {
+                    0: FlexColumnWidth(2),
+                    1: FlexColumnWidth(1),
+                  },
+                  children: data.entries
+                      .where((entry) =>
+                          entry.key != 'name' &&
+                          entry.key != 'image_url' &&
+                          entry.key != 'timestamp')
+                      .map((entry) {
+                    return TableRow(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(2.0),
+                          child: Text(
+                            entry.key.replaceAll('_', ' '),
+                            style: const TextStyle(
+                              color: Color(0xFF000000),
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(2.0),
+                          child: Text(
+                            entry.value.toString(),
+                            style: const TextStyle(
+                              color: Color(0xFF000000),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ],
             ),
           ),
+          actions: <Widget>[
+            IconButton(
+              icon: const Icon(Icons.delete, color: Colors.red),
+              onPressed: () {
+                _deleteFoodItem(docId, data['image_url']);
+              },
+            ),
+          ],
         );
       },
     );
+  }
+
+  Future<void> _deleteFoodItem(String docId, String imageUrl) async {
+    try {
+      // Delete the document from Firestore
+      await _estimates.doc(docId).delete();
+
+      // Delete the image from Firebase Storage
+      final ref = FirebaseStorage.instance.refFromURL(imageUrl);
+      await ref.delete();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Item deleted successfully')),
+      );
+
+      Navigator.of(context).pop();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to delete item: $e')),
+      );
+    }
   }
 }

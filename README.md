@@ -1,8 +1,8 @@
-# Live Food Image Calorie Estimation — Mobile App
+# Live Food Image Calorie Estimation: Mobile App
 
 A cross-platform mobile app that estimates the calories in a meal from a single
 photo, in real time. Photograph your food and the app identifies the dish and
-shows its nutritional information — calories and macronutrients — within
+shows its nutritional information, calories and macronutrients, within
 seconds.
 
 This is the mobile front end of a major project completed for the MSc in
@@ -14,8 +14,8 @@ lookup happen in the companion REST API:
 ## The problem
 
 Obesity and diet-related illnesses are rising worldwide, yet the traditional
-ways of tracking what you eat — manually recording meals and counting calories
-— are burdensome, inaccurate and hard to keep up over time. This project uses
+ways of tracking what you eat, manually recording meals and counting calories
+,  are burdensome, inaccurate and hard to keep up over time. This project uses
 the smartphone camera, computer vision and machine learning to make dietary
 tracking as simple as taking a photo: point the camera at a meal and get an
 immediate calorie estimate, so people can manage their dietary intake more
@@ -25,7 +25,7 @@ effectively.
 
 Develop a machine learning model that classifies food items from images,
 associates them with their names, and estimates their calorie content using
-data from an external nutrition API — and build a Flutter mobile app around it
+data from an external nutrition API, and build a Flutter mobile app around it
 with login, image capture and an estimation history, connected to the model
 through a Python REST API.
 
@@ -47,32 +47,32 @@ achieved are reported under [Evaluation](#evaluation) below.
 
 The full workflow, from photo to saved record:
 
-1. **Sign in** — log in with email and password or with Google
+1. **Sign in**: log in with email and password or with Google
    (Firebase Authentication). The home page then shows your estimation
    history.
-2. **Capture a meal** — on the Estimate page, take a photo with the camera or
+2. **Capture a meal**: on the Estimate page, take a photo with the camera or
    pick one from the gallery (`image_picker`).
-3. **Send it for analysis** — the image is sent as a multipart `POST` request
+3. **Send it for analysis**: the image is sent as a multipart `POST` request
    to the `/predict` endpoint of the REST API.
-4. **Food recognition** — on the server, a MobileNetV2 convolutional neural
+4. **Food recognition**: on the server, a MobileNetV2 convolutional neural
    network (TensorFlow, loaded from `food101_model.h5`) classifies the photo
    into one of 18 food categories.
-5. **Nutrition lookup** — the recognised food name is looked up with the
+5. **Nutrition lookup**: the recognised food name is looked up with the
    CalorieNinjas nutrition API, which returns the calorie count and
    macronutrient breakdown (protein, fat, carbohydrates) plus other dietary
    data such as fibre, sugar, sodium, potassium and cholesterol.
-6. **See the result** — the app shows the food name and a table of its
+6. **See the result**: the app shows the food name and a table of its
    nutritional information.
-7. **Correct it if needed** — if the model gets the dish wrong, tap
+7. **Correct it if needed**: if the model gets the dish wrong, tap
    **Change Name**, type the correct food name, and the app calls the API's
    `/get-food-details` endpoint to fetch the nutrition for the corrected dish
    instead.
-8. **Save it** — tap save and the photo is uploaded to Firebase Storage
+8. **Save it**: tap save and the photo is uploaded to Firebase Storage
    (under `food_images/`) while the food name, nutrition data and timestamp
    are stored in Cloud Firestore under `users/{uid}/estimates`. Every
    estimation is kept in your history, with the photo, so you can look back
    at past meals.
-9. **Browse your history** — the home page lists previous estimations, each
+9. **Browse your history**: the home page lists previous estimations, each
    showing the food's image, name and the date it was created. Tapping a
    card opens a detail view with the image, food name and full nutritional
    information.
@@ -84,9 +84,9 @@ The full workflow, from photo to saved record:
 | `lib/pages/login_page.dart` | Sign in with email and password, or with Google |
 | `lib/pages/register_page.dart` | Create a new account (Firebase Authentication) |
 | `lib/pages/main_page.dart` | Decides which screen to show based on whether the user is signed in |
-| `lib/pages/home_page.dart` | Estimation history — list of past meals with image, name and date; tap a card for the detail view |
+| `lib/pages/home_page.dart` | Estimation history, list of past meals with image, name and date; tap a card for the detail view |
 | `lib/pages/estimate_page.dart` | Photo capture / gallery pick, the API calls to `/predict` and `/get-food-details`, the nutrition table, the Change Name dialog and saving to Firebase |
-| `lib/pages/profile_page.dart` | Account details — email, name and profile picture — from Firebase Authentication |
+| `lib/pages/profile_page.dart` | Account details, email, name and profile picture, from Firebase Authentication |
 
 Supporting files: `lib/main.dart` (app entry point),
 `lib/auth_service.dart` (authentication logic) and
@@ -128,8 +128,8 @@ The food classifier is a **MobileNetV2** convolutional neural network
 depthwise separable convolutions and an inverted residual structure keep the
 parameter count and computational cost low, which makes it well suited to
 real-time use on mobile and resource-constrained devices. The model was
-trained by transfer learning — starting from weights pre-trained on a large
-dataset and fine-tuned on the 18 food classes — in an Anaconda Jupyter
+trained by transfer learning, starting from weights pre-trained on a large
+dataset and fine-tuned on the 18 food classes, in an Anaconda Jupyter
 Notebook, using training code adapted from a Kaggle food image classification
 notebook. The trained model is saved as `food101_model.h5` and served by the
 REST API. Other architectures reviewed in the project report include
@@ -146,10 +146,10 @@ From the project evaluation (Chapter 5 of the report):
   the 18 food categories.
 - Calorie estimates were within **±10%** of the actual calorie content for
   **standard portion sizes**.
-- The model is strongest on visually distinctive foods — for example **pizza
+- The model is strongest on visually distinctive foods, for example **pizza
   and sushi**, whose textures, colours and shapes are easy to tell apart.
-- It can confuse visually similar foods — for example **donuts and ice
-  cream**, which are similar in colour and texture — as shown by the
+- It can confuse visually similar foods, for example **donuts and ice
+  cream**, which are similar in colour and texture, as shown by the
   confusion matrix in the report.
 - Calorie accuracy drops for **non-standard portion sizes**, because portion
   size is estimated from a 2D photo; this is the main limitation of the
@@ -157,7 +157,7 @@ From the project evaluation (Chapter 5 of the report):
 
 ### Mobile app user testing
 
-The app was tested across its core features — image capture and upload, user
+The app was tested across its core features, image capture and upload, user
 authentication, profile management, food details retrieval and navigation.
 Findings from testing, and what was changed in response:
 
@@ -167,17 +167,17 @@ Findings from testing, and what was changed in response:
   to give more informative messages on poor connections.
 - **Authentication and profile** worked correctly for Google sign-in and
   showed accurate profile information (email, name, profile picture). One
-  issue — an updated profile picture not appearing immediately on the profile
-  page — was fixed so profile changes update in real time.
+  issue, an updated profile picture not appearing immediately on the profile
+  page, was fixed so profile changes update in real time.
 - **Food details** displayed correctly and the food name could be changed
   when needed, but feedback on server errors was sometimes unclear, so error
   messages were made more detailed.
 - **First-time users** found the app simple and easy to navigate, but wanted
   more guidance on first use, so instructional prompts and tooltips were
   added to guide key steps such as capturing and uploading images.
-- **Upload feedback** — users reported slowdowns with large images, so the
+- **Upload feedback**: users reported slowdowns with large images, so the
   upload process was optimised and progress indicators made clearer.
-- **Design feedback** — users suggested the food images on cards should have
+- **Design feedback**: users suggested the food images on cards should have
   rounded corners for a more polished look; this was implemented. A dedicated
   profile page was also added to the bottom navigation menu for easier access
   to account details.
@@ -190,7 +190,7 @@ Findings from testing, and what was changed in response:
 | **firebase_core** `^2.24.2` | Initialises Firebase services in the app |
 | **firebase_auth** `^4.16.0` | Email and Google sign-in, registration |
 | **google_sign_in** `^6.2.1` | Google Sign-In integration |
-| **cloud_firestore** `^4.14.0` | NoSQL database — user data and estimation history |
+| **cloud_firestore** `^4.14.0` | NoSQL database, user data and estimation history |
 | **firebase_storage** `^11.6.0` | Meal photos |
 | **image_picker** `^1.1.2` | Camera capture and gallery selection |
 | **http** `^1.2.2` | HTTP calls to the REST API |
@@ -233,7 +233,7 @@ integration with Firebase. Dart is the language behind Flutter, with
 - A Firebase project configured for the app (`lib/firebase_options.dart`)
 - A running instance of the
   [calorie_prediction_rest_api](https://github.com/scarioEva/calorie_prediction_rest_api)
-  — the app cannot estimate calories without it
+ , the app cannot estimate calories without it
 
 ### Run
 
@@ -274,52 +274,52 @@ Pro running Android 11.
 
 ## Limitations
 
-- **One food item per photo** — the model classifies a single dish; a plate
+- **One food item per photo**: the model classifies a single dish; a plate
   with several different foods is not recognised item by item.
-- **18 food categories only** — dishes outside these classes cannot be
+- **18 food categories only**: dishes outside these classes cannot be
   recognised, and regional or homemade dishes may not be represented.
-- **Portion size is estimated from a 2D photo** — calorie accuracy falls for
+- **Portion size is estimated from a 2D photo**: calorie accuracy falls for
   non-standard portion sizes.
 - **Visually similar foods** (for example donuts and ice cream) can be
   confused.
-- **Photo quality matters** — lighting, camera angle and image quality all
+- **Photo quality matters**: lighting, camera angle and image quality all
   affect recognition.
-- **Local server only** — the API runs on a local machine and is reachable
+- **Local server only**: the API runs on a local machine and is reachable
   only on the same network; it is not publicly hosted.
 
 ## Future work
 
 Ideas identified in the project report for taking the system further:
 
-- **Better portion size estimation** — 3D modelling / volume estimation,
+- **Better portion size estimation**: 3D modelling / volume estimation,
   augmented reality or other computer vision techniques to measure portion
   size more precisely from a photo.
-- **Multi-food item recognition** — identify and calculate calories for
+- **Multi-food item recognition**: identify and calculate calories for
   several foods in a single image.
-- **User customisation** — let users enter custom portion sizes, ingredients
+- **User customisation**: let users enter custom portion sizes, ingredients
   or their own recipes, and feed corrections back into the system so its
   estimates improve over time.
-- **A bigger, more diverse food database** — more categories, including
+- **A bigger, more diverse food database**: more categories, including
   regional cuisines and traditional dishes, so the tool works for a wider
   range of diets and cultures.
-- **More nutritional metrics** — beyond calories and macronutrients, add
+- **More nutritional metrics**: beyond calories and macronutrients, add
   micronutrients (vitamins and minerals) and dietary fibre.
-- **Better user experience** — interactive tutorials, progress tracking and
+- **Better user experience**: interactive tutorials, progress tracking and
   integration with wearable devices.
-- **Public hosting** — deploy the API on a public cloud server (for example
+- **Public hosting**: deploy the API on a public cloud server (for example
   AWS EC2 or Heroku, behind Nginx/Gunicorn with an SSL certificate) so
   anyone can use the service over the internet.
 
 ## Related repositories
 
 - [calorie_prediction_rest_api](https://github.com/scarioEva/calorie_prediction_rest_api)
-  — Flask + TensorFlow backend that classifies food images and returns
+ , Flask + TensorFlow backend that classifies food images and returns
   nutritional information
 
 ## Project background
 
 - **Report:** "Live Food Image Calorie Estimation Using Mobile App and
-  Machine Learning", Akhil Ashokan (N1202438), MSc Computer Science,
+  Machine Learning", Akhil Ashokan, MSc Computer Science,
   Nottingham Trent University, 2024.
 - **Dataset:** Food-101 (Kaggle), 100,000+ images across 101 categories,
   with 18 categories used here.
